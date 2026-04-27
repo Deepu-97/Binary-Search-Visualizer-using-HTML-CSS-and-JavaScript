@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binary Search Visualizer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: linear-gradient(to right, #0f172a, #111827);
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 25px;
+      font-size: 48px;
+      font-weight: bold;
+      color: #f8fafc;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .controls {
+      margin-bottom: 20px;
+    }
+
+    input, button {
+      padding: 12px 18px;
+      margin: 8px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    button {
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    input {
+      background: #1f2937;
+      color: #f8fafc;
+    }
+
+    #array-container {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 8px;
+      height: 300px;
+      margin-top: 30px;
+      flex-wrap: wrap;
+    }
+
+    .bar {
+      width: 50px;
+      background: #3b82f6;
+      color: white;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      font-size: 14px;
+      border-radius: 6px 6px 0 0;
+      transition: 0.5s;
+      padding-bottom: 5px;
+    }
+
+    .active {
+      background: orange;
+    }
+
+    .found {
+      background: green;
+    }
+
+    .discard {
+      background: red;
+    }
+
+    #stepCounter {
+      color: #f8fafc;
+      margin-top: 15px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    #complexityBox {
+      margin: 30px auto;
+      max-width: 420px;
+      background: rgba(255,255,255,0.08);
+      padding: 20px;
+      border-radius: 16px;
+      color: #f8fafc;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    #complexityBox h3 {
+      margin-bottom: 12px;
+    }
+
+    #result {
+      color: #f8fafc;
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Binary Search Visualizer</h1>
+
+  <div class="controls">
+    <input type="text" id="userArray" placeholder="Enter array like 10,20,30" />
+    <button onclick="setCustomArray()">Use My Array</button>
+    <input type="number" id="target" placeholder="Enter target" />
+    <button onclick="startSearch()">Start Search</button>
+    <button onclick="generateArray()">
+      Generate Random Array
+    </button>
+
+    <input type="range" id="speed" min="200" max="2000" value="1000" step="100" />
+
+    <button onclick="resetVisualizer()">
+      Reset
+    </button>
+  </div>
+
+  <div id="array-container"></div>
+  <div id="result"></div>
+
+  <div id="stepCounter">Steps Taken: 0</div>
+
+  <div id="complexityBox">
+    <h3>Binary Search Complexity</h3>
+    <p>Best Case: O(1)</p>
+    <p>Average Case: O(log n)</p>
+    <p>Worst Case: O(log n)</p>
+    <p>Space Complexity: O(1)</p>
+  </div>
+
+  <script>
+    let arr = [];
+
+    function setCustomArray() {
+      let input = document.getElementById("userArray").value;
+      const container = document.getElementById("array-container");
+      const result = document.getElementById("result");
+
+      if (input.trim() === "") {
+        result.innerText = "Please enter an array";
+        return;
+      }
+
+      arr = input.split(/[\s,]+/).map(Number);
+      arr.sort((a, b) => a - b);
+
+      container.innerHTML = "";
+      result.innerText = "";
+
+      arr.forEach(value => {
+        const bar = document.createElement("div");
+        bar.classList.add("bar");
+        bar.style.height = (value * 3 + 40) + "px";
+        bar.innerText = value;
+        container.appendChild(bar);
+      });
+    }
+
+    function generateArray() {
+      arr = [];
+      const container = document.getElementById("array-container");
+      const result = document.getElementById("result");
+      container.innerHTML = "";
+      result.innerText = "";
+
+      for (let i = 0; i < 10; i++) {
+        arr.push(Math.floor(Math.random() * 90) + 10);
+      }
+
+      arr.sort((a, b) => a - b);
+
+      arr.forEach(value => {
+        const bar = document.createElement("div");
+        bar.classList.add("bar");
+        bar.style.height = (value * 3 + 40) + "px";
+        bar.innerText = value;
+        container.appendChild(bar);
+      });
+    }
+
+    function resetVisualizer() {
+      document.getElementById("userArray").value = "";
+      document.getElementById("target").value = "";
+      document.getElementById("result").innerText = "";
+      document.getElementById("stepCounter").innerText = "Steps Taken: 0";
+      generateArray();
+    }
+
+    async function startSearch() {
+      const target = parseInt(document.getElementById("target").value);
+      const bars = document.querySelectorAll(".bar");
+      const result = document.getElementById("result");
+
+      if (isNaN(target)) {
+        result.innerText = "Please enter a target value";
+        return;
+      }
+
+      bars.forEach(bar => {
+        bar.className = "bar";
+      });
+
+      let steps = 0;
+      let left = 0;
+      let right = arr.length - 1;
+
+      while (left <= right) {
+        let mid = Math.floor((left + right) / 2);
+
+        bars[mid].classList.add("active");
+        steps++;
+        document.getElementById("stepCounter").innerText = "Steps Taken: " + steps;
+        await sleep(parseInt(document.getElementById("speed").value));
+
+        if (arr[mid] === target) {
+          bars[mid].classList.remove("active");
+          bars[mid].classList.add("found");
+          result.innerText = `Element ${target} found at index ${mid}`;
+          return;
+        }
+
+        if (arr[mid] < target) {
+          for (let i = left; i <= mid; i++) {
+            if (i !== mid) bars[i].classList.add("discard");
+          }
+          left = mid + 1;
+        } else {
+          for (let i = mid; i <= right; i++) {
+            if (i !== mid) bars[i].classList.add("discard");
+          }
+          right = mid - 1;
+        }
+
+        bars[mid].classList.remove("active");
+        await sleep(Math.max(200, parseInt(document.getElementById("speed").value) - 300));
+      }
+
+      result.innerText = `Element ${target} not found`;
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    generateArray();
+  </script>
+</body>
+</html>
+
